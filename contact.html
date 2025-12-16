@@ -11,6 +11,7 @@
     a:hover{text-decoration:none}
     </style>
         <style>
+            
         body {
             /* 設定背景圖片的路徑 */
             background-image: url("20240918_163156.png"); 
@@ -81,6 +82,85 @@
             flex-basis: 300px; 
             object-fit: cover; /* 確保圖片填滿空間且不變形 */
         }
+        .comment-container{
+    width:80%;
+    max-width:900px;
+    margin:40px auto;
+    background:rgba(255,255,255,0.9);
+    padding:25px;
+    border-radius:12px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.15);
+}
+
+.comment-container h2{
+    background:#305792;
+    color:#fff;
+    padding:12px;
+    border-radius:8px;
+    text-align:center;
+}
+
+.comment-container h3{
+    color:#073436;
+}
+
+#msgInput{
+    width:100%;
+    height:120px;
+    padding:12px;
+    font-size:16px;
+    border-radius:8px;
+    border:1px solid #ccc;
+    resize:none;
+    box-sizing:border-box;
+}
+
+.comment-container button{
+    margin-top:15px;
+    background:#2974a2;
+    color:white;
+    font-size:16px;
+    padding:10px 25px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    display:block;
+    margin-left:auto;
+    margin-right:auto;
+}
+
+.comment-container button:hover{
+    background:#1d5d84;
+}
+
+.message{
+    background:#eef4fb;
+    border-left:6px solid #2974a2;
+    padding:12px 15px;
+    margin:15px 0;
+    border-radius:6px;
+}
+
+.message span{
+    font-size:13px;
+    color:#666;
+    display:block;
+    text-align:right;
+}
+.delete-btn{
+    background:#c94c4c;
+    color:white;
+    border:none;
+    border-radius:6px;
+    padding:4px 10px;
+    cursor:pointer;
+    font-size:13px;
+    float:right;
+}
+
+.delete-btn:hover{
+    background:#a63b3b;
+}
         /* CSS 樣式結束 */
     </style>
 </head>
@@ -173,8 +253,99 @@
         </a>
     </div>
 </div>
+<div class="comment-container">
+    <h2>探險家留言板</h2>
+
+    <input id="nameInput" type="text" placeholder="你的名字 / 暱稱"
+           style="width:100%;padding:10px;margin-bottom:10px;
+           border-radius:8px;border:1px solid #ccc;">
+
+    <textarea id="msgInput" placeholder="寫下你的留言..."></textarea>
+    <button onclick="addMessage()">發佈留言</button>
+</div>
 
 
+
+<div class="comment-container">
+    <h3>留言列表：</h3>
+    <div id="msgList"></div>
+</div>
+<script>
+let messages = [];
+
+// 載入留言
+window.onload = function(){
+    const saved = localStorage.getItem("guestMessages");
+    if(saved){
+        messages = JSON.parse(saved);
+        messages.forEach((m, index) => {
+            renderMessage(m.name, m.text, m.time, index);
+        });
+    }
+};
+
+function addMessage(){
+    const name = document.getElementById("nameInput").value.trim() || "匿名探險家";
+    const text = document.getElementById("msgInput").value.trim();
+
+    if(text === ""){
+        alert("留言不能是空的！");
+        return;
+    }
+
+    const time = new Date().toLocaleString();
+    const message = { name, text, time };
+
+    messages.unshift(message);
+    localStorage.setItem("guestMessages", JSON.stringify(messages));
+
+    refreshMessages();
+
+    document.getElementById("msgInput").value = "";
+}
+
+// 重新渲染留言
+function refreshMessages(){
+    const list = document.getElementById("msgList");
+    list.innerHTML = "";
+
+    messages.forEach((m, index) => {
+        renderMessage(m.name, m.text, m.time, index);
+    });
+}
+
+function renderMessage(name, text, time, index){
+    const list = document.getElementById("msgList");
+
+    const msgDiv = document.createElement("div");
+    msgDiv.className = "message";
+
+    const delBtn = document.createElement("button");
+    delBtn.textContent = "刪除";
+    delBtn.className = "delete-btn";
+    delBtn.onclick = () => deleteMessage(index);
+
+    const p = document.createElement("p");
+    p.innerHTML = `<strong>${name}</strong>：${text}`;
+
+    const span = document.createElement("span");
+    span.textContent = "發佈時間：" + time;
+
+    msgDiv.appendChild(delBtn);
+    msgDiv.appendChild(p);
+    msgDiv.appendChild(span);
+
+    list.appendChild(msgDiv);
+}
+
+function deleteMessage(index){
+    if(confirm("確定要刪除這則留言嗎？")){
+        messages.splice(index,1);
+        localStorage.setItem("guestMessages", JSON.stringify(messages));
+        refreshMessages();
+    }
+}
+</script>
 <br>
 
 
